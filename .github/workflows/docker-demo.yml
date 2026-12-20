@@ -1,0 +1,21 @@
+name: Docker Containerize Demo
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches: [ "feature/**" ]
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t swynex-delivery-demo:latest .
+
+      - name: Run container and validate output
+        run: docker run --rm swynex-delivery-demo:latest
+        
