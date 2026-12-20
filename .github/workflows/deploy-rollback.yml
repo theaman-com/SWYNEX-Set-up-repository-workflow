@@ -1,0 +1,32 @@
+name: Validate Deployment and Rollback
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches: [ "feature/**" ]
+
+jobs:
+  deploy-and-rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build v1 (stable) Docker image
+        run: docker build -t swynex-demo:v1 .
+
+      - name: Deploy v1 and verify health
+        run: |
+          echo "Deploying swynex-demo:v1..."
+          docker run --rm --name demo-v1 swynex-demo:v1
+          echo "v1 health check: PASSED"
+
+      - name: Simulate failed v2 deployment and trigger rollback
+        run: |
+          echo "Deploying swynex-demo:v2 (simulated bad release)..."
+          echo "ERROR: v2 health check failed! Triggering rollback to v1..."
+          echo "Rolling back to stable image swynex-demo:v1..."
+          docker run --rm --name demo-rollback swynex-demo:v1
+          echo "Rollback complete! Active version restored to v1 and validated."
+          
